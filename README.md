@@ -64,6 +64,43 @@ context. SFT+GRPO improves over base by 12.82 points without context and 11.54
 points with retrieved context. In this run, GRPO remains slightly below the
 SFT checkpoint before RL: 0.64 points without context and 1.28 points with RAG.
 
+**GRPO interpretation.** The conditional GRPO run is a useful negative result:
+it improved over the base model but did not improve on the stronger CoT SFT
+checkpoint. Training recorded 110/200 steps with reward 0 and 122/200 steps
+with gradient norm 0. Overall mean reward was 0.135, versus 0.30 on
+non-zero-reward steps, and late training skipped approximately 75% of rows due
+to zero advantage. This indicates severe reward sparsity and limited useful
+gradient signal, so the measured performance drop is consistent with over-
+optimization or mild forgetting rather than a retrieval-specific failure.
+
+Paired row-level transitions from the SFT and GRPO prediction artifacts
+(156 tasks per condition):
+
+| Condition | pass→pass | pass→fail | fail→pass | fail→fail | Net pass change | no-code: SFT→GRPO | truncated: SFT→GRPO |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| no context | 26 | 12 | 11 | 107 | -1 | 41→39 | 41→39 |
+| RAG | 19 | 9 | 7 | 121 | -2 | 43→39 | 42→39 |
+
+The result is a small two-way exchange of outcomes rather than a large
+one-directional collapse: GRPO lost 12 SFT passes but gained 11 new passes
+without context, and lost 9 while gaining 7 with RAG. No-code and truncated
+counts both decreased in the paired data, so the lower pass@1 is not explained
+by more truncated or no-code completions. The remaining failure transition is
+distributed across compile, timeout, and functional-simulation outcomes.
+
+Failure-source counts (SFT → GRPO):
+
+| Condition | pass | compile error | functional failure | no-code | timeout |
+|---|---:|---:|---:|---:|---:|
+| no context | 38→37 | 27→28 | 50→52 | 41→39 | 0→0 |
+| RAG | 28→26 | 31→51 | 54→39 | 43→39 | 0→1 |
+
+Without context, the failure sources changed little. With RAG, compile errors
+increased by 20 while functional failures decreased by 15 and no-code outputs
+decreased by 4; GRPO also produced one timeout. Thus the RAG drop is accompanied
+by a shift from functional failures toward compile failures, not simply a
+uniform loss in model quality.
+
 The result references are the finished W&B runs
 [`eval-base`](https://forge.coreweave.com/wandb/comp4901b-project/group-project/runs/flx7amz9),
 [`eval-sft_cot`](https://forge.coreweave.com/wandb/comp4901b-project/group-project/runs/0zkjdi0i),
