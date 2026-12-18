@@ -1,0 +1,14 @@
+[project]
+name = "vrag"
+version = "0.1.0"
+description = "Retrieval vs fine-tuning for Verilog code generation (COMP 4901B)"
+requires-python = ">=3.10"
+
+[project.scripts]
+vrag = "vrag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

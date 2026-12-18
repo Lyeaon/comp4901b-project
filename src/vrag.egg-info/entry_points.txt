@@ -1,0 +1,2 @@
+[console_scripts]
+vrag = vrag.cli:main

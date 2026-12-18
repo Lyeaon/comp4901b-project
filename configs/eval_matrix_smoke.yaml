@@ -1,0 +1,13 @@
+# Local smoke matrix: same runner, LM Studio backend, 3 problems.
+# Use this to verify `vrag eval-matrix` on a laptop before a GPU session.
+conditions: [none, rag, random]
+limit: 3
+max_tokens: 512
+k: 3
+timeout: 90
+out_root: runs/matrix_smoke
+
+models:
+  base:
+    backend: lmstudio
+    model: qwen2.5-coder-1.5b-instruct-mlx

@@ -1,0 +1,17 @@
+# Kaggle / Colab (NVIDIA T4). Install unsloth first (it pins the rest).
+#   pip install unsloth
+# then:
+trl>=0.17
+peft>=0.13
+accelerate>=0.34
+datasets>=2.20
+rank_bm25
+pyyaml
+numpy
+pandas
+pyarrow
+openai
+huggingface_hub
+wandb
+# optional, only for RL rollout acceleration on T4:
+# vllm

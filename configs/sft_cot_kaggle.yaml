@@ -1,0 +1,51 @@
+# QLoRA SFT on Kaggle T4 (single GPU) -- CoT arm, length-stratified subset.
+#
+# Targets are the upstream CodeV-R1 `thinking + <answer>code</answer>` responses,
+# trained with `SYSTEM_COT`. Token distribution (real Qwen tokenizer, 5k sample):
+#   think p50=5,512 / p90=10,784; answer p50=333; full sequence p50=6,563.
+#   max_seq=8192 keeps 64.5% of the raw rows (12,288 keeps 91.2%).
+#
+# Why not cap at 2k? Short CoT is also easy CoT: think~code Pearson 0.52, and a
+# 2k cap leaves 55.6% combinational rows. `vrag sft-stratify` instead samples
+# 3,000 rows from each of four length buckets (<=2k, 2-4k, 4-6k, 6-8k), giving
+# 12k rows / ~50.6M tokens.
+#
+# Measured on Kaggle T4 (2026-11-13 run, unsloth 2026.11.4 / torch 2.14.1):
+#   29.8 s/step -> ~1.1k tok/s -> 12.8 h per epoch (1,500 steps/epoch at bs=1x8)
+#   the 12 h cap therefore lands at ~1,437 steps (0.95 epoch), so max_steps=1400
+#   is the largest run a single session can finish. Loss 1.19 -> 0.695 with a
+#   plateau from ~step 1,100, i.e. 1,400 steps already covers the useful signal.
+#   Do not raise this without a longer session: it will be killed mid-run.
+#
+# If a session dies before the last save, recover with:
+#   vrag sft-merge --checkpoint runs/sft_cot/checkpoint-1400
+#
+# Build:
+#   vrag sft-prep --format cot --limit 100000 --max-tokens 8192
+#   vrag sft-stratify --src data/sft_cot.parquet --per-bucket 3000
+model: unsloth/Qwen2.5-Coder-1.5B-Instruct
+data: data/sft_cot_strat12k.parquet
+out: runs/sft_cot
+prompt_format: cot
+max_seq: 8192
+dtype: auto            # auto -> float16 on T4 (no bf16), bfloat16 on Ampere+
+load_in_4bit: true
+lora_r: 16
+lora_alpha: 32
+batch: 1
+grad_accum: 8
+epochs: 3
+max_steps: 1400
+lr: 2.0e-4
+save_steps: 100
+seed: 3407
+merge: true
+# W&B + checkpoint persistence (see WORK.md §5.17). `checkpoint_upload_steps: 0`
+# means "same as save_steps"; every uploaded version keeps optimizer/scheduler
+# state so `--resume` works in a later session.
+run_name: train-sft-cot
+wandb_project: COMP4901B-project
+report_to: wandb
+checkpoint_upload: wandb
+checkpoint_upload_steps: 0
+checkpoint_adapter_only: false

@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: vrag
+Version: 0.1.0
+Summary: Retrieval vs fine-tuning for Verilog code generation (COMP 4901B)
+Requires-Python: >=3.10

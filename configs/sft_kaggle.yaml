@@ -1,0 +1,31 @@
+# QLoRA SFT on Kaggle T4 (single GPU) -- code-only arm.
+#
+# Token distribution (real Qwen tokenizer, 5k sample; see WORK.md §5.2):
+#   assistant code-only p50=753, p99=2,237, max=3,807 full-sequence tokens.
+#   max_seq=2048 keeps 98.4% of rows; the old 1024 cap kept only 73.3%.
+# 2,500 x 8 = 20k examples is ~0.24 epoch over the ~84k rows that fit 2048.
+# Raise max_steps to 8,000 for a ~1 epoch run if the session budget allows.
+model: unsloth/Qwen2.5-Coder-1.5B-Instruct
+data: data/sft_code_only.parquet
+out: runs/sft_code_only
+prompt_format: code
+max_seq: 2048
+dtype: auto            # auto -> float16 on T4 (no bf16), bfloat16 on Ampere+
+load_in_4bit: true
+lora_r: 16
+lora_alpha: 32
+batch: 1
+grad_accum: 8
+epochs: 3
+max_steps: 2500
+lr: 2.0e-4
+save_steps: 100
+seed: 3407
+merge: true
+# W&B + checkpoint persistence (see WORK.md §5.17).
+run_name: train-sft-code
+wandb_project: COMP4901B-project
+report_to: wandb
+checkpoint_upload: wandb
+checkpoint_upload_steps: 0
+checkpoint_adapter_only: false

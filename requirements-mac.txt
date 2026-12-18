@@ -1,0 +1,19 @@
+# Local (Apple Silicon / MPS) - no unsloth, no bitsandbytes, no vllm.
+# Unsloth Core does not support Apple Silicon; use Unsloth Desktop for real local SFT.
+torch>=2.4
+transformers>=4.45
+datasets>=2.20
+peft>=0.13
+trl>=0.12
+accelerate>=0.34
+rank_bm25
+openai
+pyyaml
+pandas
+pyarrow
+pytest
+# Kaggle upload helper (scripts/make_kaggle_bundle.sh). `six` is explicit because
+# kaggle 2.2.5 imports it without declaring it in Requires-Dist.
+kaggle>=2.2
+six
+wandb

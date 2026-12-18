@@ -1,0 +1,52 @@
+# Proposal-level evaluation matrix. The SFT arm is implemented as CoT SFT on
+# checkpoint-1400; code-only SFT is not run (see WORK.md §5.19 for deviations).
+# `sft_grpo` is the conditional CoT-based GRPO arm (E7/E8); training finished
+# 200/200 steps and step-200 is in W&B; its evaluation is pending.
+#
+# Models are paired on the same VerilogEval tasks and context conditions
+# wherever an experiment is defined.
+#
+# E1  base,       no context   -> models.base    / none
+# E2  base,       RAG          -> models.base    / rag
+# E10 base,       random ctx   -> models.base    / random
+# E4  SFT,        no context   -> models.sft_cot / none
+# E5  SFT,        RAG          -> models.sft_cot / rag
+# E11 SFT,        random ctx   -> models.sft_cot / random
+# E7  SFT+GRPO,   no context   -> models.sft_grpo / none (conditional)
+# E8  SFT+GRPO,   RAG          -> models.sft_grpo / rag  (conditional)
+# The proposal leaves random context unevaluated for RL ("—"), so the
+# `sft_grpo` entry overrides the global conditions with `[none, rag]`.
+#
+# `sft_cot` trains on reasoning targets and is evaluated with the matching
+# `SYSTEM_COT` prompt; it needs a much larger generation budget (12,288 tokens:
+# CoT think+answer p90 is ~11.5k). To test whether the base model reasons
+# zero-shot, add a `base_cot` entry with the same `prompt_format: cot` and
+# `max_tokens: 12288`.
+conditions: [none, rag, random]
+limit: 156
+max_tokens: 2048
+k: 3
+timeout: 90
+out_root: runs/matrix
+# One W&B run per model: `eval-base`, `eval-sft_cot`, `eval-sft_grpo`.
+wandb_project: COMP4901B-project
+report_to: wandb
+
+models:
+  base:
+    backend: hf
+    model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+    # The completed base run (2026-11-15, 468/468) used 1024. Keep it explicit
+    # so a new session can resume it instead of re-running at the 2048 default.
+    max_tokens: 1024
+  sft_cot:
+    backend: hf
+    model: runs/sft_cot/merged
+    prompt_format: cot
+    max_tokens: 12288
+  sft_grpo:
+    backend: hf
+    model: runs/grpo_cot/merged
+    prompt_format: cot
+    max_tokens: 12288
+    conditions: [none, rag]
