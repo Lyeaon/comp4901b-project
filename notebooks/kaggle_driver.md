@@ -138,7 +138,7 @@ at `runs/grpo_cot/merged` with `prompt_format: cot` and `conditions: [none, rag]
 
 Notes
 - Save outputs to `/kaggle/working` (20 GB cap); sessions are killed at 12 h
-  without warning. Checkpoints are uploaded to W&B (`COMP4901B-project`,
+  without warning. Checkpoints are uploaded to W&B (`group-project`,
   `<run>-ckpt` collection) every `save_steps`, so recovery is
   `vrag ckpt pull` rather than a retrain. Upload failures are warnings only.
 - Evaluation predictions are also uploaded (`eval-<label>-preds`, aliases

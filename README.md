@@ -177,8 +177,8 @@ step.
 
 ## Tracking and checkpoint recovery
 
-Everything logs to one W&B project, **`COMP4901B-project`** (entity
-`lyeaon-team`), with distinct run names:
+Everything logs to one W&B project, **`group-project`** (entity
+`comp4901b-project`), with distinct run names:
 
 | Run | Job |
 |---|---|
@@ -217,7 +217,7 @@ continues instead of restarting. Each version also carries `metrics.json` and
 
 ```bash
 vrag eval-push --label sft_cot --run-dir runs/matrix/sft_cot \
-    --project COMP4901B-project --entity lyeaon-team --max-tokens 12288
+    --project group-project --entity comp4901b-project --max-tokens 12288
 vrag eval-pull --label sft_cot --dest runs/matrix/sft_cot
 ```
 

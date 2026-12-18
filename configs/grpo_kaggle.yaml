@@ -30,7 +30,8 @@ shaped_reward: false
 merge: true
 # W&B + checkpoint persistence (see WORK.md §5.17).
 run_name: train-grpo-cot
-wandb_project: COMP4901B-project
+wandb_project: group-project
+wandb_entity: comp4901b-project
 report_to: wandb
 checkpoint_upload: wandb
 checkpoint_upload_steps: 0

@@ -29,7 +29,8 @@ k: 3
 timeout: 90
 out_root: runs/matrix
 # One W&B run per model: `eval-base`, `eval-sft_cot`, `eval-sft_grpo`.
-wandb_project: COMP4901B-project
+wandb_project: group-project
+wandb_entity: comp4901b-project
 report_to: wandb
 
 models:

@@ -31,7 +31,8 @@ from pathlib import Path
 from transformers import TrainerCallback
 
 MANIFEST = "manifest.json"
-DEFAULT_PROJECT = "COMP4901B-project"
+DEFAULT_PROJECT = "group-project"
+DEFAULT_ENTITY = "comp4901b-project"
 
 # Enough to run the adapter for inference; everything else is resume state.
 ADAPTER_FILES = (
@@ -233,7 +234,7 @@ def push(
     step: int | None = None,
     run_name: str | None = None,
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
     adapter_only: bool = False,
     aliases: list[str] | None = None,
     source_run: str | None = None,
@@ -301,7 +302,7 @@ def pull(
     latest: bool = False,
     dest: str | Path = "runs",
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
     verify: bool = True,
 ) -> Path:
     """Download one checkpoint into `<dest>/checkpoint-<step>`."""
@@ -335,7 +336,7 @@ def pull(
 def list_versions(
     run_name: str,
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
 ) -> list[dict]:
     api = _api(project, entity)
     versions = api.artifacts("model", f"{run_name}-ckpt")
@@ -372,7 +373,7 @@ class CheckpointUploader:
     def __init__(
         self,
         project: str = DEFAULT_PROJECT,
-        entity: str | None = None,
+        entity: str | None = DEFAULT_ENTITY,
         run_name: str = "run",
         interval: int = 100,
         adapter_only: bool = False,

@@ -37,7 +37,7 @@ Last updated: 2026-11-23.
 | `vrag sft-merge` (recover a killed run) | done, unit-tested | `tests/test_sft_merge.py` |
 | Checkpoint persistence (W&B Artifacts) | done, push/pull verified on ckpt-1400 and GRPO step-200 | `vrag ckpt push\|pull\|list`, §5.17 |
 | Eval prediction persistence (W&B Artifacts) | done, push/pull + cross-session resume verified on base | `vrag eval-push\|eval-pull`, §5.18 |
-| W&B run naming (`COMP4901B-project`) | done | `train-sft-*`, `eval-*`, `analysis-main`, §5.17 |
+| W&B run naming (`group-project`) | done | `train-sft-*`, `eval-*`, `analysis-main`, §5.17 |
 | Unsloth GRPO trainer | conditional config starts from merged CoT SFT (checkpoint-1400), `max_steps=200`; real 200/200-step run finished (step-200 recovered), evaluation pending | `configs/grpo_kaggle.yaml`, §5.8, §5.17, §5.19, §7 |
 | Full eval matrix | base done (468/468); CoT SFT done (per user); GRPO pending | §5.18, §10 |
 | E4/E5/E11 CoT SFT evaluation | **done (confirmed by user, not re-run here)**; predictions in W&B `eval-sft_cot-preds` | §5.16, §5.18 |
@@ -798,7 +798,7 @@ reproducible recovery path. `vrag ckpt` now makes it one:
 ```bash
 # Mac, after a run (or from any dir that has the checkpoint):
 vrag ckpt push --run runs/sft_cot --step 1400 --run-name train-sft-cot \
-    --project COMP4901B-project --entity lyeaon-team
+    --project group-project --entity comp4901b-project
 vrag ckpt list --run-name train-sft-cot      # v0 step=1400 latest,step-1400
 
 # Next Kaggle session, before merging/resuming:
@@ -908,7 +908,7 @@ vrag eval-matrix --config configs/eval_matrix.yaml \
     --only sft_grpo --no-analyze --progress-every 5
 ```
 
-W&B layout (project **`COMP4901B-project`**, entity `lyeaon-team`):
+W&B layout (project **`group-project`**, entity `comp4901b-project`):
 
 | Run name | Job | Produced by |
 |---|---|---|
@@ -939,7 +939,7 @@ vrag eval-matrix --config configs/eval_matrix.yaml --only sft_cot \
 
 # manual, e.g. from the Mac after copying a run dir off the box
 vrag eval-push --label base --run-dir runs/matrix/base \
-    --project COMP4901B-project --entity lyeaon-team --max-tokens 1024
+    --project group-project --entity comp4901b-project --max-tokens 1024
 vrag eval-pull --label base --dest runs/matrix/base
 ```
 
@@ -970,7 +970,7 @@ Measured on the completed base arm (2026-11-15):
 | Item | Value |
 |---|---|
 | Rows | 468/468 (156 × `none,rag,random`) |
-| Artifact | `COMP4901B-project/eval-base-preds` `v0` |
+| Artifact | `group-project/eval-base-preds` `v0` |
 | Aliases | `latest`, `step-468`, `final` |
 | W&B run | `eval-base`, attached to the original run id `flx7amz9` (`resume="allow"`) |
 | Payload | 829 KB plaintext jsonl + metrics + progress |

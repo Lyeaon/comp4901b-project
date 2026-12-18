@@ -44,7 +44,8 @@ merge: true
 # means "same as save_steps"; every uploaded version keeps optimizer/scheduler
 # state so `--resume` works in a later session.
 run_name: train-sft-cot
-wandb_project: COMP4901B-project
+wandb_project: group-project
+wandb_entity: comp4901b-project
 report_to: wandb
 checkpoint_upload: wandb
 checkpoint_upload_steps: 0

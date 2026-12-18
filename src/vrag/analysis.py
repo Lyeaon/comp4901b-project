@@ -465,8 +465,8 @@ def _slug(name: str) -> str:
 def log_analysis(
     res: dict,
     out: Path,
-    project: str = "COMP4901B-project",
-    entity: str | None = None,
+    project: str = "group-project",
+    entity: str | None = "comp4901b-project",
 ) -> None:
     """Optional `analysis-main` W&B run: cells, paired deltas + result files."""
     try:
@@ -530,8 +530,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default=None)
     ap.add_argument("--wandb", action="store_true",
                     help="also log an `analysis-main` W&B run")
-    ap.add_argument("--wandb-project", default="COMP4901B-project")
-    ap.add_argument("--wandb-entity", default=None)
+    ap.add_argument("--wandb-project", default="group-project")
+    ap.add_argument("--wandb-entity", default="comp4901b-project")
     a = ap.parse_args(argv)
 
     specs = parse_run_specs(a.runs)

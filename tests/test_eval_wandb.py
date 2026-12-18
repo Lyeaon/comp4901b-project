@@ -99,7 +99,8 @@ def test_tracker_start_snapshot_finish(tmp_path, monkeypatch):
     assert len(runs) == 1
     assert runs[0].init_kwargs["name"] == "eval-base"
     assert runs[0].init_kwargs["job_type"] == "eval"
-    assert runs[0].init_kwargs["project"] == "COMP4901B-project"
+    assert runs[0].init_kwargs["project"] == "group-project"
+    assert runs[0].init_kwargs["entity"] == "comp4901b-project"
     assert runs[0].init_kwargs["config"]["max_tokens"] == 1024
 
     tracker.on_progress(2, STATS)
@@ -176,7 +177,7 @@ def test_log_analysis_metrics_and_artifact(tmp_path, monkeypatch):
              "p_bootstrap": 0.01, "p_mcnemar": 0.02},
         ],
     }
-    analysis.log_analysis(res, tmp_path, project="COMP4901B-project")
+    analysis.log_analysis(res, tmp_path, project="group-project")
 
     run = runs[0]
     assert run.init_kwargs["name"] == "analysis-main"

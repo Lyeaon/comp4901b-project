@@ -24,7 +24,8 @@ import tempfile
 import time
 from pathlib import Path
 
-DEFAULT_PROJECT = "COMP4901B-project"
+DEFAULT_PROJECT = "group-project"
+DEFAULT_ENTITY = "comp4901b-project"
 PRED = "predictions.jsonl"
 METRICS = "metrics.json"
 PROGRESS = "progress.json"
@@ -195,7 +196,7 @@ def _api(project: str, entity: str | None):
 def start_run(
     label: str,
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
     run_id: str | None = None,
     job_type: str = "eval",
     config: dict | None = None,
@@ -254,7 +255,7 @@ def push(
     label: str,
     run_dir: str | Path,
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
     run_id: str | None = None,
     max_tokens: int | None = None,
     expected: int | None = None,
@@ -312,7 +313,7 @@ def pull(
     label: str,
     dest: str | Path,
     project: str = DEFAULT_PROJECT,
-    entity: str | None = None,
+    entity: str | None = DEFAULT_ENTITY,
     merge: bool = True,
     prompt_format: str | None = None,
     max_tokens: int | None = None,
@@ -403,7 +404,7 @@ class EvalTracker:
         prompt_format: str = "code",
         max_tokens: int | None = None,
         project: str = DEFAULT_PROJECT,
-        entity: str | None = None,
+        entity: str | None = DEFAULT_ENTITY,
         progress_every: int = 25,
         enabled: bool = True,
         note: str | None = None,

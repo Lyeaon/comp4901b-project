@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     report_to = str(cfg.get("report_to", "wandb")).lower()
     wandb_on = report_to != "none"
     project = str(cfg.get("wandb_project", ea.DEFAULT_PROJECT))
-    entity = cfg.get("wandb_entity")
+    entity = str(cfg.get("wandb_entity", "comp4901b-project"))
     default_progress = int(a.progress_every if a.progress_every is not None
                            else cfg.get("progress_every", 25))
 

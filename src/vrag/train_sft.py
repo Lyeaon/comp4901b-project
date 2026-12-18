@@ -275,13 +275,15 @@ def main(argv: list[str] | None = None) -> int:
     max_steps = a.max_steps if a.max_steps != -1 else int(cfg.get("max_steps", -1))
     warmup_steps = warmup_for(max_steps)
     run_name = str(cfg.get("run_name") or Path(out).name)
-    wandb_project = str(cfg.get("wandb_project", "COMP4901B-project"))
+    wandb_project = str(cfg.get("wandb_project", "group-project"))
+    wandb_entity = str(cfg.get("wandb_entity", "comp4901b-project"))
     report_to = str(cfg.get("report_to", "wandb")).lower()
     checkpoint_upload = str(cfg.get("checkpoint_upload", "wandb")).lower()
     if report_to == "wandb" or checkpoint_upload == "wandb":
         # HF's WandbCallback reads this env var; setting it here makes the
         # project explicit instead of relying on the notebook environment.
         os.environ.setdefault("WANDB_PROJECT", wandb_project)
+        os.environ.setdefault("WANDB_ENTITY", wandb_entity)
     args = build_sft_config(
         SFTConfig,
         cfg.max_seq,
@@ -349,6 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         "rows": len(df),
         "run_name": run_name,
         "wandb_project": wandb_project,
+        "wandb_entity": wandb_entity,
         "checkpoint_upload": checkpoint_upload,
         "checkpoint_upload_steps": upload_interval(cfg),
     }, indent=2))
@@ -357,7 +360,7 @@ def main(argv: list[str] | None = None) -> int:
     if checkpoint_upload == "wandb":
         uploader = CheckpointUploader(
             project=wandb_project,
-            entity=cfg.get("wandb_entity"),
+            entity=wandb_entity,
             run_name=run_name,
             interval=upload_interval(cfg),
             adapter_only=bool(cfg.get("checkpoint_adapter_only", False)),
