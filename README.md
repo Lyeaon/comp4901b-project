@@ -6,10 +6,10 @@ Complementarity for Verilog Code Generation"**.
 The planned comparison is evaluated on VerilogEval v2 spec-to-RTL:
 
 |  | no context | retrieved context | random context (control) |
-|---|---|---|---|
-| base model | E1 | E2 | E10 |
-| SFT (CoT; checkpoint-1400) | E4 | E5 | E11 |
-| SFT + GRPO (conditional; trained, eval pending) | E7 | E8 | — |
+|---|---:|---:|---:|
+| base model | 10.90% (E1) | 5.13% (E2) | 8.33% (E10) |
+| SFT (CoT; checkpoint-1400) | 24.36% (E4) | 17.95% (E5) | 19.87% (E11) |
+| SFT + GRPO (conditional) | 23.72% (E7) | 16.67% (E8) | — |
 
 The SFT arm is CoT SFT on 12k stratified rows (checkpoint-1400), a deviation
 from the proposal's 1–3k code-only SFT; the code-only arm is not run. The
@@ -18,7 +18,8 @@ proposal leaves random context unevaluated for RL. See WORK.md §5.19.
 Code-only SFT is a debug-only path and is not run as an arm. The conditional GRPO
 config starts from the merged CoT SFT checkpoint, uses the matching CoT prompt,
 and writes to `runs/grpo_cot`; training finished 200/200 steps (step-200 is in
-W&B as `train-grpo-cot-ckpt` v20, `latest`/`final`) and its evaluation is pending.
+W&B as `train-grpo-cot-ckpt` v20, `latest`/`final`) and E7/E8 evaluation is
+complete.
 
 Everything is driven by one CLI (`vrag`), so the same code runs on macOS (plumbing
 and small smoke tests), Kaggle and Colab (real training/evaluation).
@@ -40,12 +41,33 @@ reached step 1,437/2,500 before the Kaggle session limit; checkpoint-1400 is
 merged and its evaluation is done (predictions in W&B). Conditional GRPO then
 trained 200/200 steps from the merged SFT model; step-200 is in W&B as
 `train-grpo-cot-ckpt` v20 (`latest`/`final`), and its E7/E8 evaluation is
-pending. A bounded one-step Unsloth/MLX GRPO smoke ran on this Mac to check the
+complete. A bounded one-step Unsloth/MLX GRPO smoke ran on this Mac to check the
 training path only; it had zero loss/gradient and is not a result.
 Initial relevance labels are now populated for 30 KB tasks;
 their audit metrics are provisional until the judgments are reviewed. Full log,
 measured numbers, bugs and limitations:
 [`WORK.md`](WORK.md).
+
+## Evaluation results
+
+Pass@1 from the finished W&B evaluation runs (156 tasks per condition):
+
+| Model | Metric | no context | retrieved context | random context |
+|---|---|---:|---:|---:|
+| Base | Pass@1 / no-code / truncated | 10.90% / 1.92% / 1.92% | 5.13% / 3.21% / 3.21% | 8.33% / 4.49% / 4.49% |
+| CoT SFT, checkpoint-1400 | Pass@1 / no-code / truncated | 24.36% / 26.28% / 26.28% | 17.95% / 27.56% / 26.92% | 19.87% / 23.72% / 23.08% |
+| CoT SFT + GRPO | Pass@1 / no-code / truncated | 23.72% / 25.00% / 25.00% | 16.67% / 25.00% / 25.00% | — |
+
+Relative to base, CoT SFT improves pass@1 by 13.46 percentage points with no
+context, 12.82 points with retrieved context, and 11.54 points with random
+context. SFT+GRPO improves over base by 12.82 points without context and 11.54
+points with retrieved context. In this run, GRPO remains slightly below the
+SFT checkpoint before RL: 0.64 points without context and 1.28 points with RAG.
+
+The result references are the finished W&B runs
+[`eval-base`](https://forge.coreweave.com/wandb/comp4901b-project/group-project/runs/flx7amz9),
+[`eval-sft_cot`](https://forge.coreweave.com/wandb/comp4901b-project/group-project/runs/0zkjdi0i),
+and [`eval-sft_grpo`](https://forge.coreweave.com/wandb/comp4901b-project/group-project/runs/43gp9fsh).
 
 ## Quickstart (macOS, plumbing only)
 
@@ -116,7 +138,7 @@ The `data/` and `third_party/` mounts are read-only. Commands that write into
 Set `CUDA_VISIBLE_DEVICES` from **Python** (`os.environ[...] = "0"`): exports
 inside `!bash ...` do not survive into the kernel.
 
-Then run the proposal-relevant CoT path and its pending evaluation:
+Then run the proposal-relevant CoT path and evaluations:
 
 ```bash
 bash scripts/kaggle_setup.sh     # iverilog v12 via micromamba, unsloth
@@ -172,8 +194,7 @@ The default `eval_matrix.yaml` defines the base, SFT, and conditional SFT+GRPO
 models. Base is evaluated under E1/E2/E10; the CoT SFT arm under E4/E5/E11; GRPO
 under E7/E8 (`none,rag` only, matching the proposal's conditional RL table). The
 paired analysis runs automatically. The GRPO entry points at
-`runs/grpo_cot/merged`; training is done and its evaluation is the remaining
-step.
+`runs/grpo_cot/merged`; both training and E7/E8 evaluation are complete.
 
 ## Tracking and checkpoint recovery
 
@@ -185,7 +206,7 @@ Everything logs to one W&B project, **`group-project`** (entity
 | `train-sft-cot` | SFT arm (CoT) training |
 | `train-sft-code` | legacy code-only debug/ablation training; not run |
 | `train-grpo-cot` | conditional CoT GRPO training (E7/E8); 200/200 steps, step-200 recovered |
-| `eval-base`, `eval-sft_cot`, `eval-sft_grpo` | eval runs for E1/E2/E10, E4/E5/E11, E7/E8; GRPO evaluation pending |
+| `eval-base`, `eval-sft_cot`, `eval-sft_grpo` | eval runs for E1/E2/E10, E4/E5/E11, E7/E8; all finished |
 | `eval-sft` | legacy code-only debug/ablation run; not run |
 | `analysis-main` | paired statistics (+ `analysis.json`/`analysis.md` artifact) |
 | `<run>-ckpt` artifact collection | checkpoints, one version per step |
