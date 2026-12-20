@@ -1,5 +1,3 @@
-from pathlib import Path
-
 from vrag.demo_app import (
     code_panel_text,
     example_ids,
