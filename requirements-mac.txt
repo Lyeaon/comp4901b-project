@@ -17,3 +17,4 @@ pytest
 kaggle>=2.2
 six
 wandb
+gradio>=5,<7

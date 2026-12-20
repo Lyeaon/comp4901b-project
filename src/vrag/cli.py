@@ -157,6 +157,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--check-lmstudio", action="store_true")
     p.add_argument("--write", default=None)
     p.add_argument("--json", default=None)
+    p = sub.add_parser("demo", help="launch the presentation Gradio demo")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=7860)
+    p.add_argument("--checkpoint", default="runs/sft_cot/checkpoint-1400")
+    p.add_argument("--model", default="unsloth/Qwen2.5-Coder-1.5B-Instruct")
+    p.add_argument("--project", default="COMP4901B-project")
+    p.add_argument("--entity", default="lyeaon-team")
     p = sub.add_parser("smoke", help="local plumbing tests")
     p.add_argument("task", choices=["doctor", "reward-gate", "probe", "reward-check", "sft", "grpo"])
     p.add_argument("--limit", type=int, default=None)
@@ -387,6 +394,17 @@ def main(argv: list[str] | None = None) -> int:
         if a.json:
             args += ["--json", a.json]
         return m(args)
+    if a.cmd == "demo":
+        from .demo_app import main as m
+
+        return m(
+            host=a.host,
+            port=a.port,
+            checkpoint=a.checkpoint,
+            model=a.model,
+            project=a.project,
+            entity=a.entity,
+        )
     if a.cmd == "smoke":
         from .local_smoke import main as m
 

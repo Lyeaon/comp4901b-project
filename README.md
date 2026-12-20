@@ -141,6 +141,24 @@ Run a small end-to-end evaluation against LM Studio
 vrag eval --backend lmstudio --limit 6 --conditions none,rag,random
 ```
 
+## Presentation demo UI
+
+Install the optional UI dependency and launch the local Gradio app:
+
+```bash
+source .venv/bin/activate
+pip install 'gradio>=5,<7'
+vrag demo --checkpoint runs/sft_cot/checkpoint-1400
+```
+
+The UI can download checkpoint-1400 from W&B with its **Download checkpoint-1400**
+button. The default W&B namespace is `lyeaon-team/COMP4901B-project`.
+After download, click **Load model**, choose a VerilogEval example, and optionally
+enable BM25 RAG. The app shows retrieved evidence, generated Verilog, and
+Icarus v12 syntax or functional-simulation status. The full model completion,
+including `<think>` reasoning and `<answer>` code, streams into the UI while
+generation is running.
+
 ## GPU workflow (Kaggle / Colab)
 
 Upload **two private datasets** from the Mac — code (~0.4 MB) and data (~450 MB) —

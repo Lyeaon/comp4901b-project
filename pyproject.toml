@@ -12,3 +12,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.optional-dependencies]
+demo = ["gradio>=5,<7"]
