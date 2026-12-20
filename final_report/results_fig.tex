@@ -1,0 +1,31 @@
+\documentclass{standalone}
+\usepackage{tikz}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->] (0,0) -- (7.8,0);
+  \draw[->] (0,0) -- (0,5.2);
+  \foreach \y/\lab in {0/0,1/10,2/20,3/30,4/40,5/50}
+    {\draw (-0.05,\y) -- (0.05,\y); \node[left] at (0,\y) {\lab\%};}
+  \foreach \x/\lab in {1.2/No context,3.8/RAG,6.4/Random}
+    \node[below=4pt] at (\x,0) {\lab};
+
+  % Base
+  \fill[black!35] (0.55,0) rectangle (0.85,1.0897);
+  \fill[black!35] (3.15,0) rectangle (3.45,0.5132);
+  \fill[black!35] (5.75,0) rectangle (6.05,0.8333);
+  % SFT
+  \fill[black!65] (0.85,0) rectangle (1.15,2.436);
+  \fill[black!65] (3.45,0) rectangle (3.75,1.795);
+  \fill[black!65] (6.05,0) rectangle (6.35,1.987);
+  % GRPO
+  \fill[black] (1.15,0) rectangle (1.45,2.372);
+  \fill[black] (3.75,0) rectangle (4.05,1.667);
+
+  \node at (0.7,5.05) {Base};
+  \fill[black!35] (1.35,4.95) rectangle (1.55,5.10);
+  \node at (2.45,5.05) {CoT SFT};
+  \fill[black!65] (3.35,4.95) rectangle (3.55,5.10);
+  \node at (4.55,5.05) {SFT + GRPO};
+  \fill[black] (5.55,4.95) rectangle (5.75,5.10);
+\end{tikzpicture}
+\end{document}

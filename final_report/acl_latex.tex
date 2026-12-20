@@ -1,0 +1,293 @@
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+
+\title{Retrieval Meets Fine-Tuning: Investigating Complementarity for Verilog Code Generation}
+
+\author{Jinghua Wang \quad Chun Cheung Pun \\
+  The Hong Kong University of Science and Technology}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study whether static retrieval augments supervised fine-tuning and reinforcement learning for specification-to-RTL generation. We evaluate a 1.5B-parameter Qwen2.5-Coder model on 156 VerilogEval tasks under no-context, BM25-RAG, and random-context conditions. CoT fine-tuning on 12,000 stratified CodeV-R1 examples raises Pass@1 from 10.90\% to 24.36\% without context, from 5.13\% to 17.95\% with RAG, and from 8.33\% to 19.87\% with random context. Conditional GRPO from the merged SFT checkpoint reaches 23.72\% and 16.67\% without context and with RAG, respectively, slightly below SFT. Paired transitions show a small outcome exchange rather than a uniform collapse. We interpret this as evidence that supervised CoT adaptation is useful, while RAG and sparse-reward GRPO provide limited or negative marginal benefit in this setup.
+\end{abstract}
+
+\section{Introduction}
+Verilog generation is a structured, functional task: a response must compile, preserve interfaces, and satisfy behavior under simulation. Correct-looking code can therefore be wrong in reset behavior, state transitions, or edge-case timing. Retrieval-augmented generation (RAG) may supply relevant protocol or circuit knowledge, but retrieved examples can also introduce irrelevant clocks or reset ports and distract the model.
+
+We investigate three adaptation stages: the instruction-tuned base model, a CoT-supervised checkpoint, and a conditional GRPO checkpoint initialized from SFT. We hold the evaluator, tasks, and context conditions fixed and ask:
+\begin{enumerate}
+  \setlength{\itemsep}{0pt}
+  \item Does supervised CoT adaptation improve functional Pass@1?
+  \item Does BM25 retrieval improve over no context or random context?
+  \item Does sparse-reward GRPO improve on the stronger SFT initialization?
+\end{enumerate}
+
+\section{Related Work}
+VerilogEval evaluates specification-to-RTL generation by compiling and simulating generated modules \citep{liu2023verilogeval}. CodeV-R1 applies reasoning-focused reinforcement fine-tuning to HDL generation and reports competitive Verilog results \citep{zhao2025codevr1}. Domain knowledge bases and RAG have also been proposed for program synthesis, although retrieval quality is highly task dependent.
+
+Parameter-efficient fine-tuning with LoRA and QLoRA reduces the memory cost of adapting language models \citep{hu2022lora,dettmers2023qlora}. GRPO removes a learned critic and normalizes advantages across sampled completions \citep{shao2024deepseekmath}, making it suitable for sparse, verifiable rewards. RLOO provides another critic-free alternative \citep{ahmadian2024back}. Our setting differs by using differential RTL simulation and a small 1.5B model with a binary reward.
+
+\section{Method}
+\subsection{Data and knowledge base}
+We use CodeV-R1 for supervised and reinforcement training and VerilogEval v2 for held-out evaluation. The contamination audit found no prompt overlap and only one flagged code overlap in the 12,000-row SFT subset under the report's 8-gram criterion. The prompt-level overlap was at most 0.044 Jaccard, and the GRPO train/validation splits had no flagged code overlap.
+
+The KB contains 101 attributable chunks from a pinned learn\_verilog revision. All chunks carry source, license, commit, and provenance metadata. We build retrieval with Verilog-aware tokenization and BM25, using $k=3$ chunks per query. A random-context control uses the same corpus and matched token length.
+
+\subsection{Fine-tuning}
+The base model is \texttt{Qwen2.5-Coder-1.5B-Instruct}. We changed from the proposal's 1--3k code-only arm to 12,000 length-stratified CoT rows selected from 55,156 eligible rows. The subset contains four length buckets of 3,000 rows and is trained at 8,192 tokens. We use 4-bit QLoRA, rank 16, alpha 32, micro-batch 1, gradient accumulation 8, and learning rate $2\times10^{-4}$.
+
+The Kaggle T4 run reached 1,437/2,500 steps before the 12-hour session cap and converged to a plateau around step 1,100. We stopped and retained checkpoint-1400, which corresponds to approximately 0.95 epoch. Figure~\ref{fig:loss} summarizes the logged loss.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{training.pdf}
+  \caption{Original CoT SFT training loss from the solar-bush-1 run, 140 logged points in checkpoint-1400's \texttt{trainer\_state.json}. The run decreases from 1.189 at step 10 to 0.723 at step 1400 and plateaus in the final 300 steps.}
+  \label{fig:loss}
+\end{figure}
+
+\subsection{Differential-simulation reward}
+For RL, we use a 0/1 reward based on compilation and differential testbench behavior. The reward instantiates the generated module and a golden module, supplies identical stimulus, and compares outputs with X-safe inequality. Combinational tasks receive random vectors; sequential tasks receive a clock and reset sequence. Malformed or non-extractable completions receive 0.
+
+\subsection{GRPO}
+Starting from the merged SFT checkpoint, GRPO uses the matching CoT prompt, learning rate $5\times10^{-6}$, four generations per prompt, maximum prompt 768 tokens, maximum completion 12,288 tokens, and 200 updates. The reward is binary and non-shaped. Random-context RL was not run, matching the proposal's conditional E7/E8 plan.
+
+\subsection{Evaluation}
+We evaluate greedy, one-completion Pass@1 on 156 VerilogEval tasks. The evaluator uses Icarus Verilog v12 and reports pass, compile error, functional mismatch, no-code, and timeout. We compare 156 paired task outcomes at each condition and perform task-level bootstrap analysis for the retrieval effect.
+
+\subsection{Datasets and implementation details}
+The 12,000-row SFT subset has an approximately 50.5-million-token budget and is sampled from four response-length buckets: at most 2,048, 2,048--4,096, 4,096--6,144, and 6,144--8,192 tokens. This stratification preserves coverage across short and long reasoning traces. The full CoT source contains 55,156 eligible rows after 30,399 too-long, 1,766 no-code, and 8,192 boundary-related preprocessing decisions. Table~\ref{tab:data} summarizes the report-level data volumes.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrr}
+\hline
+\textbf{Dataset} & \textbf{Rows} & \textbf{Purpose} \\
+\hline
+CoT source & 55,156 & SFT candidate pool \\
+CoT stratified subset & 12,000 & Reported SFT arm \\
+GRPO train & 2,569 & 200-step RL prompts \\
+GRPO validation & 87 & Gated dev split \\
+VerilogEval v2 & 156 & Held-out test \\
+Knowledge-base chunks & 101 & BM25 retrieval \\
+\hline
+\end{tabular}
+\caption{Dataset and corpus sizes.}
+\label{tab:data}
+\end{table}
+
+The implementation uses a single CLI, with iverilog v12 vendored for macOS and micromamba's v12 package on Kaggle. The evaluator de-duplicates module names, parses generated Verilog from fenced or raw completions, and distinguishes a timeout from a mismatch that also prints a timeout guard. W\&B records run summaries and prediction snapshots, while checkpoint artifacts preserve adapter and optimizer state for recovery across Kaggle sessions.
+
+\subsection{Retrieval audit}
+The KB source is a pinned revision of learn\_verilog licensed under CC BY 4.0. The builder removes navigation text and media artifacts, splits sections, merges short sections, splits long sections, deduplicates near-identical chunks, and excludes chunks similar to VerilogEval prompts or references. The final corpus contains 78 prose and 23 code chunks. Retrieval logs show 43 distinct top-one chunks across 156 queries and 27 chunks that are never retrieved.
+
+The retrieval harm audit flags clock insertion on 9 tasks and reset insertion on 9 tasks. It does not count these as failures by themselves; rather, it identifies interface mismatch risk when a retrieved clocked template is used for a combinational task. Initial retrieval judgments give P@3=0.29, R@3=0.29, and MRR=0.44, showing that top-$k$ lexical retrieval is imperfect even after decontamination.
+
+\section{Results}
+\subsection{Core matrix}
+Table~\ref{tab:main} and Figure~\ref{fig:main} summarize the final run. CoT SFT dominates the base model in all three contexts. The largest absolute gain is 13.46 percentage points without context. The RAG gain within SFT is -6.41 points, and random-context accuracy is -4.49 points compared with SFT no-context, so neither retrieved nor random context improved SFT.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\hline
+\hline
+\textbf{Model} & \textbf{None} & \textbf{RAG} & \textbf{Random} \\
+\midrule
+Base & 10.90 & 5.13 & 8.33 \\
+CoT SFT & 24.36 & 17.95 & 19.87 \\
+SFT + GRPO & 23.72 & 16.67 & -- \\
+\hline
+\end{tabular}
+\caption{Pass@1 (\%) on 156 VerilogEval tasks. GRPO is a conditional experiment and was not evaluated with random context.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{results.pdf}
+  \caption{Pass@1 across context conditions. Supervised adaptation creates the largest improvement; GRPO remains below SFT.}
+  \label{fig:main}
+\end{figure}
+
+Relative to base, GRPO gains 12.82 points without context and 11.54 points with RAG. It remains 0.64 points below SFT without context and 1.28 points below SFT with RAG.
+
+\subsection{Paired transitions}
+We compare SFT and GRPO at the task level. Without RAG, 26 tasks remain passing and 107 remain failing; GRPO adds 11 passes and removes 12. With RAG, 19 remain passing and 121 remain failing; GRPO adds 7 and removes 9. The net changes are -1 and -2 passes, respectively.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\hline
+\hline
+\textbf{Condition} & \textbf{PP} & \textbf{PF} & \textbf{FP} & \textbf{FF} \\
+\midrule
+No context & 26 & 12 & 11 & 107 \\
+RAG & 19 & 9 & 7 & 121 \\
+\hline
+\end{tabular}
+\caption{Paired SFT$\rightarrow$GRPO outcomes: pass-pass, pass-fail, fail-pass, and fail-fail (156 tasks).}
+\label{tab:paired}
+\end{table}
+
+The RAG failure distribution shifts from 54 functional failures and 31 compile errors in SFT to 39 functional failures and 51 compile errors after GRPO. This shift is not a monotonic collapse in every failure source: no-code outputs decrease from 43 to 39, and only one timeout appears after GRPO.
+
+\subsection{Qualitative and training diagnostics}
+A representative RAG failure mode is context hallucination: the retriever may place clocked or reset-oriented examples into a combinational specification, and the model may add \texttt{clk} or \texttt{rst\_n} ports that are absent from the prompt. These tasks remain valuable as negative evidence that BM25 similarity is not sufficient for semantic relevance.
+
+GRPO training is highly sparse. Across 200 steps, 110 steps have zero reward and 122 steps have zero gradient norm. Overall mean reward is 0.135; the mean over non-zero-reward steps is 0.30. The non-zero step counts per 50-step block are 18, 25, 27, and 20. Late training therefore skips roughly 75\% of rows due to zero advantage.
+
+\subsection{Statistical interpretation}
+The paired task exchange is small relative to the 156-task benchmark. We report the counts and exact direction of change rather than claim a significant RAG or RL benefit. The 12k SFT and 200-step RL schedules are fixed, single-checkpoint observations, so seed-level and checkpoint-level uncertainty is not estimated.
+
+\subsection{Context interaction}
+Within the SFT model, RAG decreases Pass@1 by 6.41 points from no context and random context decreases it by 4.49 points. Thus RAG is neither a neutral formatting change nor a reliable supplement; it underperforms both the no-context prompt and random context. This is consistent with the KB being broad rather than task-specific. It also shows why a random-context control is necessary: BM25's degradation cannot be attributed to prompt length or context presence alone.
+
+The proposed SFT interaction can be expressed as
+\[
+\begin{aligned}
+I_{\mathrm{SFT}}
+&=(A_{\mathrm{SFT,RAG}}-A_{\mathrm{SFT,None}})\\
+&\quad -(A_{\mathrm{Base,RAG}}-A_{\mathrm{Base,None}})\\
+&=-6.41-(-5.77)=-0.64
+\end{aligned}
+\]
+percentage points. The near-zero interaction means RAG's absolute change is similar before and after SFT, even though both effects are negative in this run.
+
+\subsection{Why GRPO does not improve SFT}
+The reward callback is verified independently: a golden implementation returns 1.0 and a no-module completion returns 0.0. This verifies simulator and extraction plumbing but not rollout learnability. In real GRPO, sparse binary reward creates many prompts for which all four candidates are wrong or all four are correct. For wrong prompts, all rewards are 0 and relative advantages vanish; for correct prompts, the winner is not separable. The 122 zero-gradient steps directly show that many batches offer no usable ordering signal.
+
+The training window also appears different from an exhaustive RL search. Non-zero reward appears in only 18, 25, 27, and 20 steps across successive 50-step windows. The third window is the most active, but the later window remains sparse. The merged checkpoint should be interpreted as a stable SFT baseline with limited RL exploration rather than a demonstrated optimization failure at all possible reward or curriculum choices.
+
+\subsection{Failure-source interpretation}
+The failure counts distinguish semantic failures from formatting and interface failures. SFT produces 41 no-code completions without context and 43 with RAG; GRPO reduces both counts to 39. GRPO also removes one truncated RAG result, but not the truncated total in the same direction reported by the summary metrics. These changes suggest that RL can reduce unextractable completions while introducing or revealing other compile errors.
+
+The RAG path is notably more sensitive to this transition. SFT with RAG records 31 compile errors and 54 functional failures, whereas GRPO records 51 compile errors and 39 functional failures. Compilation therefore becomes a larger share of the remaining RAG failures. This pattern is consistent with interface or syntax drift and is not explained by the no-code metric alone.
+
+The no-context path remains comparatively stable: compile errors change from 27 to 28, functional failures from 50 to 52, and no-code outputs decrease from 41 to 39. The unpaired aggregate changes are small enough that the paired table is the more useful statistic. It identifies whether each task changes outcome and avoids comparing different pass/fail sets with the same total.
+
+\subsection{Future ablations}
+Three controlled ablations follow directly from the results. A dense retriever or BM25 reranker should be tested with the same KB and prompt budget, holding model and generation settings fixed. A base-model CoT arm should isolate the effect of reasoning-target prompting from parameter adaptation. Finally, a compile-only or graded partial-credit reward should be compared against the binary reward to determine whether sparse 0/1 feedback is the main limitation of GRPO.
+
+These ablations should report all three RAG controls. A dense retrieval result should also include zero-context and random-context baselines, while an RL result should report reward variation, gradient activity, and zero-advantage rows. Reporting only final Pass@1 would hide the sparse-advantage mechanism that is observable in the four GRPO runs.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{grpo_runs.pdf}
+  \caption{Mean reward curves from the four GRPO training runs in W\&B. The 86-, 112-, 170-, and 200-step attempts were recovered or resumed before the final checkpoint; the checkpoint reupload run is not a training attempt and is excluded.}
+  \label{fig:grpo_runs}
+\end{figure}
+
+\section{Discussion and Limitations}
+The main positive result is that CoT SFT improves functional accuracy substantially. The negative RAG results are consistent with the KB audit: 101 chunks are attributable and uncontaminated, but BM25 often retrieves clocked counter or FSM templates for combinational specifications. Initial 30-task retrieval judgments give P@3=0.29, R@3=0.29, and MRR=0.44, but these subjective labels require independent review.
+
+The prompt-format change is a confound. Base uses the code-oriented prompt, while SFT and GRPO use the matching CoT prompt. The base-versus-SFT comparison therefore includes both adaptation and output-format effects.
+
+The GRPO result is a useful negative finding, not evidence that RL cannot help HDL generation. Reward sparsity, a short 200-step schedule, and a 1.5B policy limit useful gradient signal. A stronger shaped or compilation reward, a learnable-band curriculum, and denser retrieval are clear next steps.
+
+\subsection{Reproducibility}
+The repository pins the model family, data builders, retrieval corpus, evaluator, and matrix configuration. W\&B run names and artifacts distinguish training, evaluation, and checkpoint recovery. The reported SFT run is \texttt{train-sft-cot}, checkpoint-1400; the base, SFT, and GRPO evaluation runs are \texttt{eval-base}, \texttt{eval-sft\_cot}, and \texttt{eval-sft\_grpo}, respectively. Predictions are paired on \texttt{problem} and context condition, and the analysis preserves the same 156-task denominator.
+
+Inference is intentionally greedy rather than pass@$k$. This measures whether adaptation improves a typical one-shot completion and avoids masking functional weakness with multiple samples. The iverilog v12 validator is retained because later simulator versions can differ in elaboration or mismatch parsing.
+
+\subsection{Threats to validity}
+Several factors limit a causal interpretation of the RAG and RL comparisons. First, the base model uses a code-oriented prompt while the SFT and GRPO models use a CoT prompt. The improvement therefore represents both parameter adaptation and an output-format change. A base-model CoT run would isolate this prompt effect, but it was not part of the core proposal matrix.
+
+Second, RAG retrieval is lexical rather than dense or reranked. BM25 can match identifiers or tutorial vocabulary while missing circuit intent. This makes the random-context control important, but it does not establish that every RAG method would perform the same way. Dense retrieval, chunk reranking, or task-specific prompting could change the relevance distribution.
+
+Third, the SFT and GRPO observations are based on single checkpoints and a fixed random seed. A checkpoint selected from one training trajectory cannot quantify training instability or checkpoint variance. The paired bootstrap estimates task resampling uncertainty, not variance across independently trained adapters.
+
+Finally, Pass@1 is a binary end-to-end metric. It does not distinguish small specification mismatches from large semantic rewrites, and it counts a compileable timeout as a failure. We therefore complement the aggregate table with failure-source and paired-transition analyses.
+
+\subsection{Compute and engineering tradeoffs}
+SFT training was slow enough that output-format and sequence-budget choices determined whether a run fit within the Kaggle session limit. The CoT subset requires about 50.5 million tokens and checkpoint-1400 used approximately 11 hours 53 minutes of wall-clock time. The longer CoT evaluation budget is also expensive: each 156-task condition can require many thousands of generated tokens per task, and two sessions were needed to complete the base/SFT prediction matrix.
+
+Checkpoint persistence was therefore part of the experimental result, not only operational infrastructure. Artifacts preserved optimizer, scheduler, scaler, RNG, and adapter state, and prediction snapshots allowed interrupted evaluation matrices to resume. The final GRPO recovery required merging the SFT checkpoint before merging the GRPO adapter and explicitly restoring the 16,384-token training merge context.
+
+The engineering cost of a sparse binary reward is high because one reward callback invokes compilation and simulation. Our reward implementation uses per-task memoization and four workers, but rollout generation remains the dominant cost. A dense or compile-only reward could increase gradient signal, but it would introduce a different objective and would require a separate validation of its relation to VerilogEval Pass@1.
+
+\section{Conclusion}
+CoT SFT from CodeV-R1 checkpoints is effective for a 1.5B Verilog model, but static BM25 RAG does not improve it and sometimes degrades it. Conditional GRPO retains most of the SFT gain yet does not recover lost RAG performance. The sparse-reward training and paired outcome exchange indicate that RL needs denser supervision or improved task selection before it should be preferred over SFT.
+
+\subsection{Qualitative success example}
+A typical SFT success remains a compact module whose interface matches the prompt and whose internal state changes only under reset or the requested clock edge. Compared with the base model, the SFT checkpoint produces more balanced control paths and is less likely to omit the final \texttt{endmodule}. This style of improvement is compatible with the 13.46-point gain without context and suggests that reasoning-target fine-tuning teaches useful HDL conventions.
+
+\subsection{Qualitative RAG failure example}
+The RAG-specific failure is most visible for combinational specifications. A retrieved counter or FSM example can provide a clocked template containing \texttt{clk} and \texttt{rst\_n}, even when the task declares only combinational inputs and outputs. The generated interface may then fail immediately at compilation or elaboration. This example explains why lexical similarity alone should not be treated as semantic relevance.
+
+\subsection{Qualitative GRPO transition}
+The paired transitions show that GRPO is a two-way exchange rather than a uniform rewrite. For some tasks, GRPO removes a compile error or no-code output and gains a pass. For others, an SFT pass becomes a compile error, especially with RAG. The model therefore retains much of the SFT solution distribution while changing a small subset of outcomes.
+
+\section*{Acknowledgments and Author Contributions}
+We thank the COMP4901B instructor team for project guidance and the course compute and tooling environment. Jinghua Wang implemented the data pipeline, KB, evaluator, analysis, and experiment infrastructure. Chun Cheung Pun contributed experimental design, model training, evaluation, and result interpretation. Both authors jointly wrote the report. Code and experimental artifacts are available at \url{https://github.com/Lyeaon/comp4901b-project}.
+
+\smallskip
+\noindent\textbf{Video presentation:} \emph{link pending submission upload} \\
+\url{https://github.com/Lyeaon/comp4901b-project}
+
+\section*{Limitations}
+This study uses one model size, one SFT checkpoint, one 200-step RL checkpoint, and 156 benchmark tasks. It does not estimate across-random-seed variance or compare dense retrieval. The KB relevance labels are provisional. The RAG and random-context findings are specific to BM25 $k=3$ and the 1.5B model.
+
+\bibliography{custom}
+
+\appendix
+\section{Experiment Configuration}
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{ll}
+\hline
+\hline
+\textbf{Item} & \textbf{Setting} \\
+\midrule
+Base model & Qwen2.5-Coder-1.5B-Instruct \\
+SFT data & 12k stratified CoT rows \\
+SFT sequence & 8,192 tokens \\
+SFT checkpoint & 1,400 steps \\
+QLoRA & 4-bit, r=16, alpha=32 \\
+RL base & merged SFT checkpoint \\
+RL & 200 steps, 4 generations, LR $5\times10^{-6}$ \\
+Retrieval & BM25, $k=3$, 101 chunks \\
+Evaluation & 156 VerilogEval tasks, greedy, v12 \\
+\hline
+\end{tabular}
+\caption{Core experiment configuration.}
+\end{table}
+
+\section{Failure-Source Summary}
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrr}
+\hline
+\hline
+\textbf{Cond.} & \textbf{Pass} & \textbf{Compile} & \textbf{Func.} & \textbf{No-code} & \textbf{Timeout} \\
+\midrule
+None SFT & 38 & 27 & 50 & 41 & 0 \\
+None GRPO & 37 & 28 & 52 & 39 & 0 \\
+RAG SFT & 28 & 31 & 54 & 43 & 0 \\
+RAG GRPO & 26 & 51 & 39 & 39 & 1 \\
+\hline
+\end{tabular}
+\caption{Failure-source counts for paired SFT and GRPO predictions.}
+\end{table}
+\end{document}

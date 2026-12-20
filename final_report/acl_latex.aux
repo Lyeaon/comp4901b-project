@@ -1,0 +1,62 @@
+\relax 
+\bibstyle{acl_natbib}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{liu2023verilogeval}
+\citation{zhao2025codevr1}
+\citation{hu2022lora,dettmers2023qlora}
+\citation{shao2024deepseekmath}
+\citation{ahmadian2024back}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{1}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Method}{1}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Data and knowledge base}{1}{subsection.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Original CoT SFT training loss from the solar-bush-1 run, 140 logged points in checkpoint-1400's \texttt  {trainer\_state.json}. The run decreases from 1.189 at step 10 to 0.723 at step 1400 and plateaus in the final 300 steps.}}{2}{figure.caption.1}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:loss}{{1}{2}{Original CoT SFT training loss from the solar-bush-1 run, 140 logged points in checkpoint-1400's \texttt {trainer\_state.json}. The run decreases from 1.189 at step 10 to 0.723 at step 1400 and plateaus in the final 300 steps}{figure.caption.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Fine-tuning}{2}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Differential-simulation reward}{2}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}GRPO}{2}{subsection.3.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Dataset and corpus sizes.}}{2}{table.caption.2}\protected@file@percent }
+\newlabel{tab:data}{{1}{2}{Dataset and corpus sizes}{table.caption.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Evaluation}{2}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Datasets and implementation details}{2}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7}Retrieval audit}{2}{subsection.3.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Pass@1 (\%) on 156 VerilogEval tasks. GRPO is a conditional experiment and was not evaluated with random context.}}{3}{table.caption.3}\protected@file@percent }
+\newlabel{tab:main}{{2}{3}{Pass@1 (\%) on 156 VerilogEval tasks. GRPO is a conditional experiment and was not evaluated with random context}{table.caption.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Pass@1 across context conditions. Supervised adaptation creates the largest improvement; GRPO remains below SFT.}}{3}{figure.caption.4}\protected@file@percent }
+\newlabel{fig:main}{{2}{3}{Pass@1 across context conditions. Supervised adaptation creates the largest improvement; GRPO remains below SFT}{figure.caption.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Results}{3}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Core matrix}{3}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Paired transitions}{3}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Paired SFT$\rightarrow $GRPO outcomes: pass-pass, pass-fail, fail-pass, and fail-fail (156 tasks).}}{3}{table.caption.5}\protected@file@percent }
+\newlabel{tab:paired}{{3}{3}{Paired SFT$\rightarrow $GRPO outcomes: pass-pass, pass-fail, fail-pass, and fail-fail (156 tasks)}{table.caption.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Qualitative and training diagnostics}{3}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Statistical interpretation}{3}{subsection.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Context interaction}{3}{subsection.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Why GRPO does not improve SFT}{4}{subsection.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Failure-source interpretation}{4}{subsection.4.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mean reward curves from the four GRPO training runs in W\&B. The 86-, 112-, 170-, and 200-step attempts were recovered or resumed before the final checkpoint; the checkpoint reupload run is not a training attempt and is excluded.}}{4}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:grpo_runs}{{3}{4}{Mean reward curves from the four GRPO training runs in W\&B. The 86-, 112-, 170-, and 200-step attempts were recovered or resumed before the final checkpoint; the checkpoint reupload run is not a training attempt and is excluded}{figure.caption.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Future ablations}{4}{subsection.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discussion and Limitations}{4}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Reproducibility}{5}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Threats to validity}{5}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Compute and engineering tradeoffs}{5}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{5}{section.6}\protected@file@percent }
+\bibdata{custom}
+\bibcite{ahmadian2024back}{{1}{2024}{{Ahmadian et~al.}}{{Ahmadian, Cremer, Gall{\'e} et~al.}}}
+\bibcite{dettmers2023qlora}{{2}{2023}{{Dettmers et~al.}}{{Dettmers, Pagnoni, Holtzman, and Zettlemoyer}}}
+\bibcite{hu2022lora}{{3}{2022}{{Hu et~al.}}{{Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and Chen}}}
+\bibcite{liu2023verilogeval}{{4}{2023}{{Liu et~al.}}{{}}}
+\bibcite{shao2024deepseekmath}{{5}{2024}{{Shao et~al.}}{{Shao, Wang, Zhu et~al.}}}
+\bibcite{zhao2025codevr1}{{6}{2025}{{Zhao et~al.}}{{}}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Qualitative success example}{6}{subsection.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Qualitative RAG failure example}{6}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Qualitative GRPO transition}{6}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {A}Experiment Configuration}{6}{appendix.A}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Core experiment configuration.}}{6}{table.caption.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {B}Failure-Source Summary}{6}{appendix.B}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Failure-source counts for paired SFT and GRPO predictions.}}{7}{table.caption.11}\protected@file@percent }
+\gdef \@abspage@last{7}

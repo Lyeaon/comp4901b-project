@@ -1,0 +1,43 @@
+\begin{thebibliography}{6}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Ahmadian et~al.(2024)Ahmadian, Cremer, Gall{\'e}
+  et~al.}]{ahmadian2024back}
+Arash Ahmadian, Chris Cremer, Matthias Gall{\'e}, et~al. 2024.
+\newblock Back to basics: Revisiting {REINFORCE} style optimization for
+  learning from human feedback in {LLMs}.
+\newblock In \emph{Proceedings of ACL}.
+
+\bibitem[{Dettmers et~al.(2023)Dettmers, Pagnoni, Holtzman, and
+  Zettlemoyer}]{dettmers2023qlora}
+Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer. 2023.
+\newblock {QLoRA}: Efficient finetuning of quantized large language models.
+\newblock \emph{arXiv preprint arXiv:2305.14314}.
+
+\bibitem[{Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen}]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen. 2022.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Liu et~al.(2023)}]{liu2023verilogeval}
+Mingjie Liu et~al. 2023.
+\newblock {VerilogEval}: Evaluating large language models for verilog code
+  generation.
+\newblock In \emph{IEEE International Conference on Artificial Intelligence
+  Circuits and Systems}.
+
+\bibitem[{Shao et~al.(2024)Shao, Wang, Zhu et~al.}]{shao2024deepseekmath}
+Zhihong Shao, Peiyi Wang, Qihao Zhu, et~al. 2024.
+\newblock Deepseekmath: Pushing the limits of mathematical reasoning in open
+  language models.
+\newblock \emph{arXiv preprint arXiv:2402.03300}.
+
+\bibitem[{Zhao et~al.(2025)}]{zhao2025codevr1}
+Chen Zhao et~al. 2025.
+\newblock \href {https://arxiv.org/abs/2507.04839} {{QiMeng-CodeV-R1}:
+  Reasoning-based reinforcement learning for verilog generation}.
+\newblock \emph{arXiv preprint arXiv:2507.04839}.
+
+\end{thebibliography}

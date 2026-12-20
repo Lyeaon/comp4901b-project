@@ -1,0 +1,35 @@
+\documentclass{standalone}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{filecontents*}{run1.csv}
+step,reward
+1,0.375
+2,0.250
+3,0.250
+4,0.375
+5,0.250
+\end{filecontents*}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=11.5cm,
+  height=6.2cm,
+  xlabel={Training step},
+  ylabel={Mean reward},
+  xmin=0,xmax=205,
+  ymin=-0.05,ymax=1.05,
+  grid=major,
+  legend style={at={(0.5,-0.30)},anchor=north,legend columns=2,font=\scriptsize},
+  mark size=1pt,
+]
+\addplot[thick,blue,mark=none] table[x=step,y=reward,col sep=comma]{grpo_data/run-1-crashed.csv};
+\addlegendentry{run 92om83ud (86 steps)}
+\addplot[thick,orange,mark=none] table[x=step,y=reward,col sep=comma]{grpo_data/run-2-crashed.csv};
+\addlegendentry{run lq2mkzpt (112 steps)}
+\addplot[thick,green!60!black,mark=none] table[x=step,y=reward,col sep=comma]{grpo_data/run-3-crashed.csv};
+\addlegendentry{run cl8m9ghj (170 steps)}
+\addplot[thick,red,mark=none] table[x=step,y=reward,col sep=comma]{grpo_data/run-4-final.csv};
+\addlegendentry{run 3hdhbp14 (200 steps)}
+\end{axis}
+\end{tikzpicture}
+\end{document}
